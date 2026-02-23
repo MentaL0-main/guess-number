@@ -1,5 +1,8 @@
 global _start
 
+section .bss
+  read_buffer resb 3 ; 100 - 3 bytes max
+
 section .data
   select_number db 0
   random_number db 0
@@ -12,10 +15,10 @@ section .rodata
   len_input_message equ $ - input_message
 
   too_high_message db "Too high!", 0xA, 0x0
-  len_too_high_message equ $ - to_high_message
+  len_too_high_message equ $ - too_high_message
 
   too_low_message db "Too low!", 0xA, 0x0
-  len_too_low_message equ $ - to_low_message
+  len_too_low_message equ $ - too_low_message
   
   equal_message db "Correct! Try again?", 0xA, 0x0
   len_qual_message equ $ - equal_message
@@ -23,9 +26,7 @@ section .rodata
   
 section .text
 _start:
-  call game_init
-  call game_loop
-  jmp exit
+  jmp game_init
 
 exit:
   mov rdi, 0
@@ -42,7 +43,7 @@ game_init:
   call generate_random
   mov [random_number], ah
 
-  ret
+  jmp game_loop
 
 game_loop:
   ; your choose: 
@@ -53,9 +54,13 @@ game_loop:
   syscall
 
   ; accept data from user
-  
+  mov rax, 0
+  mov rdi, 0
+  mov rsi, read_buffer
+  mov rdx, 3
+  syscall
 
-  ret
+  jmp game_loop
 
 generate_random:
   sub rsp, 8
